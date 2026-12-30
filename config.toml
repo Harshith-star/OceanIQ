@@ -50,3 +50,16 @@ reporting_gap_minutes = 10    # arrivals in a longer gap than this are counted a
 min_hours_outside = 6         # a shorter step outside is still the same port visit
 follow_up_hours = 72          # not in port this long after the last position = did not arrive
 min_fixes = 2
+
+[points]                      # one prediction point per hour while outside the port area
+horizon_hours = 48            # target (a): enters the port area within this time
+stopped_knots = 1.0           # at or below this speed a ship counts as stopped
+stop_gap_hours = 1            # a silent gap adds at most this much to "hours stopped so far"
+recent_port_hours = 48        # "recently left LA/LB": was in the port area within this time
+waiting_km = 50               # "ships waiting nearby": stopped this close to the port...
+waiting_max_age_hours = 3     # ...and heard from within this time
+
+[baseline]
+bands_km = [0, 50, 100, 200, 400, 700, 1100]   # distance bands
+rule_km = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]   # tried on training only
+rule_degrees = [15, 30, 45, 60, 90]                             # tried on training only

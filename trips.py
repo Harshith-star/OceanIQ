@@ -132,10 +132,15 @@ def set_of(ts, cfg):
 
 
 def assign_set(trip, cfg):
-    a, b = set_of(trip["start"], cfg), set_of(trip["end"], cfg)
+    """A trip belongs to the week it starts in, so it can only be in one set.
+
+    Training trips must also finish in training. Validation and test trips may finish later: their
+    prediction points stop at the end of their own weeks (features.py) and later data only gives the label.
+    """
+    a = set_of(trip["start"], cfg)
     if a is None:
         return "dropped", "starts in the extra days"
-    if a != b and not (a == "test" and b is None):    # extra days only finish test trips
+    if a == "train" and set_of(trip["end"], cfg) != "train":
         return "dropped", "crosses a split boundary"
     if trip["drop"]:
         return "dropped", trip["reason"]

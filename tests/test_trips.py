@@ -136,17 +136,18 @@ class Splits(unittest.TestCase):
                            (a(2025, 7, 26, 23, 59, 59), "test"), (a(2025, 7, 27), None)):
             self.assertEqual(set_of(when, self.CFG), want)
 
-    def test_crossing_trips_are_dropped(self):
+    def test_training_trips_must_finish_in_training(self):
         a = self.at
         self.assertEqual(self.put(a(2025, 7, 5, 23), a(2025, 7, 6, 1)), "dropped")
-        self.assertEqual(self.put(a(2025, 7, 12, 23), a(2025, 7, 13, 1)), "dropped")
         self.assertEqual(self.put(a(2025, 7, 4), a(2025, 7, 5)), "train")
 
-    def test_extra_days_only_finish_test_trips(self):
+    def test_later_sets_use_the_starting_week(self):
         a = self.at
+        self.assertEqual(self.put(a(2025, 7, 12, 23), a(2025, 7, 13, 1)), "validate")
+        self.assertEqual(self.put(a(2025, 7, 12), a(2025, 7, 28)), "validate")
+        self.assertEqual(self.put(a(2025, 7, 13), a(2025, 7, 14)), "test")
         self.assertEqual(self.put(a(2025, 7, 26), a(2025, 7, 28)), "test")
         self.assertEqual(self.put(a(2025, 7, 27, 1), a(2025, 7, 28)), "dropped")
-        self.assertEqual(self.put(a(2025, 7, 12), a(2025, 7, 28)), "dropped")
 
     def test_dropped_trip_never_enters_a_set(self):
         a = self.at
