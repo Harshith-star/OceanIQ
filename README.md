@@ -89,6 +89,19 @@ This analysis was done on validation, using the model that scored best in traini
 - **Time got harder:** MAE rose from 3.0 h on validation to 3.6 h on test.
 - **Not live:** NOAA publishes this data months later, after some corrections.
 
+## Website
+
+A historical replay of the test weeks (never live), built with React, TypeScript, Vite and Leaflet. It has a map page and a results page, and reads only saved files, so it needs no server or keys.
+
+```
+cd frontend
+npm ci
+npm run dev
+npm test
+```
+
+`export_web.py` writes the saved files from the frozen models and stops if their scores differ from the final test. Map tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+
 ## Setup
 
 Built with Python 3.14 on Windows. On macOS or Linux, use `.venv/bin/python`.
@@ -109,7 +122,7 @@ To rebuild everything, run these in order. The download is 16 GB in total, but e
 | Train, then validate once | `train.py`, then `evaluate.py` |
 | Freeze (first delete the `freeze.json` in this repo, which records my run) | `freeze.py` |
 | Final test, once | `features.py test`, then `final_test.py` |
-| Charts | `charts.py` |
+| Charts and website files | `charts.py`, then `export_web.py` |
 
 All settings are in `config.toml`. `choose_limits.py` shows how the gap limits were chosen, and `feasibility/` holds the first 3-day study. Data and trained models are not in the repository.
 
