@@ -1,0 +1,52 @@
+# All OceanIQ settings.
+
+[download]
+base_url = "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/"
+start = 2025-06-01            # first day of week 1
+weeks = 8
+extra_days = 3                # used only to see how late trips finished
+raw_dir = "~/OceanIQ_raw"     # temporary raw files, outside OneDrive so they are not synced
+min_free_gb = 8
+tries = 3
+connections = 16
+
+[ships]
+port = [33.74, -118.21]       # Los Angeles/Long Beach: latitude, longitude
+max_km = 1000
+min_length_m = 100
+vessel_types = [70, 89]       # cargo ships and tankers
+
+[split]                       # week numbers, first and last
+train = [1, 5]
+validate = [6, 6]
+test = [7, 8]
+
+[clean]                       # uses past positions only
+max_knots = 40                # faster than any cargo ship or tanker
+min_jump_km = 1               # ignore smaller GPS wobble
+reset_fixes = 5               # accept a new place after this many agreeing positions...
+reset_minutes = 10            # ...spread over at least this long
+
+[area]                        # FROZEN. Official coordinates (NAD 83), no AIS data used.
+# 33 CFR 167.501 Precautionary Area + 33 CFR 110.214(b)(6) Anchorage F + harbour inside the breakwater.
+# The last three points only close the shape over land and harbour.
+polygon = [
+  [33.70500, -118.29333],     # Point Fermin Light
+  [33.59167, -118.29333],
+  [33.59167, -118.15000],
+  [33.62833, -118.10833],
+  [33.63819, -118.11667],     # Anchorage F
+  [33.67306, -118.10083],     # Anchorage F
+  [33.71808, -118.13306],     # Anchorage F
+  [33.72753, -118.10189],     # Anaheim Bay, 110.214(b)(10)
+  [33.80000, -118.10189],
+  [33.80000, -118.29333],
+]
+
+[trips]                       # limits chosen from training weeks 1-5 only: see choose_limits.py
+max_gap_hours = 12            # a longer gap starts a new trip; up to 12 h ships mostly kept sailing
+max_arrival_gap_minutes = 60  # 90% of estimated arrival times are within 9 minutes at this gap
+reporting_gap_minutes = 10    # arrivals in a longer gap than this are counted as estimated
+min_hours_outside = 6         # a shorter step outside is still the same port visit
+follow_up_hours = 72          # not in port this long after the last position = did not arrive
+min_fixes = 2
