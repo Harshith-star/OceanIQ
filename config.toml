@@ -63,3 +63,27 @@ waiting_max_age_hours = 3     # ...and heard from within this time
 bands_km = [0, 50, 100, 200, 400, 700, 1100]   # distance bands
 rule_km = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]   # tried on training only
 rule_degrees = [15, 30, 45, 60, 90]                             # tried on training only
+switch_km = [25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 700, 900]   # speed closer than this, median beyond
+
+[models]
+seed = 0
+folds = 5                     # every ship stays in one fold
+settings = 20                 # random settings tried per model
+threads = 8
+bootstrap = 2000              # resamples of ships for the 95% intervals
+
+[models.random_forest]        # values to draw from
+n_estimators = [300]
+max_depth = [6, 10, 15, 25]
+min_samples_leaf = [20, 50, 100, 200, 400]
+max_features = [0.2, 0.35, 0.5, 0.8]
+max_samples = [0.2, 0.4, 0.7]
+
+[models.xgboost]
+n_estimators = [150, 300, 600]
+learning_rate = [0.02, 0.05, 0.1]
+max_depth = [2, 3, 4, 6]
+min_child_weight = [20, 50, 100, 300]
+subsample = [0.5, 0.8]
+colsample_bytree = [0.4, 0.7, 1.0]
+reg_lambda = [1, 10, 50]

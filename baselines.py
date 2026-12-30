@@ -65,6 +65,12 @@ def time_predictions(d, medians, cfg):
     return out
 
 
+def switched(d, medians, km, cfg):
+    """Distance / current speed closer than km, training median by distance further out."""
+    p = time_predictions(d, medians, cfg)
+    return np.where(d.distance_km < km, p["distance / current speed"], p["training median by distance"])
+
+
 def scores(pred, d):
     w, e = trip_weights(d), np.abs(pred - d.hours_to_entry.to_numpy())
     return dict(trips=d.trip_id.nunique(), points=len(d), MAE=np.average(e, weights=w), median_error=weighted_median(e, w),
