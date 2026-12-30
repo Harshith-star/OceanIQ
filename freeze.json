@@ -1,0 +1,54 @@
+{
+ "frozen_at": "2026-12-30T18:05:52+00:00",
+ "commit": "7eef55d9ecd2bcaabc1b794b10713d94b45f5a21",
+ "time_model": "Random Forest",
+ "arrival_model": "XGBoost",
+ "settings": {
+  "time_random_forest": {
+   "n_estimators": 300,
+   "max_depth": 25,
+   "min_samples_leaf": 20,
+   "max_features": 0.5,
+   "max_samples": 0.7
+  },
+  "arrival_xgboost": {
+   "n_estimators": 150,
+   "learning_rate": 0.1,
+   "max_depth": 6,
+   "min_child_weight": 20,
+   "subsample": 0.5,
+   "colsample_bytree": 0.7,
+   "reg_lambda": 1
+  }
+ },
+ "arrival_threshold": 0.31148562252521533,
+ "main_baselines": {
+  "time": "training median by distance",
+  "arrival": {
+   "rule": "distance and course",
+   "km": 1000,
+   "degrees": 30
+  }
+ },
+ "also_shown": {
+  "time": "speed near, median far",
+  "switch_km": 250
+ },
+ "test_weeks": [
+  7,
+  8
+ ],
+ "sha256": {
+  "data/models/time_random_forest.joblib": "196093f83a43dd3fcd1806184837409be5b1319da5c838f14df9007e6f2ea793",
+  "data/models/arrival_xgboost.joblib": "1c4c36d558226ccf3826f41fe5eb398474106b317073c6dccb3c1a25dab08767",
+  "data/models/settings.json": "72d665b313e9e6b9d796f688141a59599c52e672930fa093b8221f816afc09d4",
+  "data/trips.csv": "41d4c45c78f29f6aa954cb6e2316157470ec9fe090732619a6880e2f02fa58fc",
+  "data/clean.parquet": "48021695c18151bbcad5014e36acbbdb46ad9f769e71bb3def7e99a11684c297",
+  "data/points.parquet": "a71d603610822c53f97370b9dd391232cf27f208b2aff9b114b7f262b6409f41",
+  "config.toml": "5cfb7d6f01521a6d49fab31783b07ea12442dbee29b4d4431170c8fc471ad017",
+  "trips.py": "ee89c37b7445baddacbac780eee707f10454327a2c1844dc89ed231e1118097e",
+  "baselines.py": "e2d1ae99a66f7c694f98eed6a8c6dd06632c04ac8ec1840e740a6c647dfbec76",
+  "train.py": "44c575936782bc09ae857a8d52f92a9afe23d160f41deaafd9044acf975a0d48",
+  "evaluate.py": "ab5703e34930ed92d8d55d7335661243e857f03d93ff940d5eea5985f86d5430"
+ }
+}

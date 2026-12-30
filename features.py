@@ -1,8 +1,10 @@
 """Hourly prediction points, features from past messages only, and targets.
 
-Reads data/clean.parquet and data/trips.csv, writes data/points.parquet (train and validation).
-Test weeks are never read here.
+Reads data/clean.parquet and data/trips.csv.
+python features.py        writes data/points.parquet (train and validation)
+python features.py test   writes data/points_test.parquet, once, after freeze.py
 """
+import sys
 from datetime import datetime, time, timedelta, timezone
 
 import duckdb
@@ -142,15 +144,15 @@ def build_points(ships, trips, ends, cfg):
 
 def set_ends(cfg=CFG):
     day0 = datetime.combine(cfg["download"]["start"], time(), timezone.utc)
-    return {s: int((day0 + timedelta(weeks=cfg["split"][s][1])).timestamp()) for s in ("train", "validate")}
+    return {s: int((day0 + timedelta(weeks=cfg["split"][s][1])).timestamp()) for s in cfg["split"]}
 
 
-def load_ships(end, cfg=CFG):
-    """Clean tracks before `end` as {mmsi: arrays}."""
-    until = datetime.fromtimestamp(end, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+def load_ships(end, cfg=CFG, start=0):
+    """Clean tracks from `start` until just before `end` as {mmsi: arrays}."""
+    since, until = (datetime.fromtimestamp(x, timezone.utc).strftime("%Y-%m-%d %H:%M:%S") for x in (start, end))
     d = duckdb.sql(f"""select mmsi, epoch(ts)::bigint t, lat, lon, sog::double sog, cog::double cog, status::double status,
         vessel_type::double vessel_type, length::double length, draft::double draft
-        from read_parquet('{(ROOT / 'data/clean.parquet').as_posix()}') where ts < '{until}' order by mmsi, t""").df()
+        from read_parquet('{(ROOT / 'data/clean.parquet').as_posix()}') where ts >= '{since}' and ts < '{until}' order by mmsi, t""").df()
     ships = {}
     for m, g in d.groupby("mmsi", sort=False):
         s = {k: g[k].to_numpy() for k in g.columns if k != "mmsi"}
@@ -167,12 +169,23 @@ def load_trips(sets=("train", "validate")):
                  arrival=sec(r.arrival)) for r in T.itertuples()]
 
 
-def main():
+def make_points(sets, history_days=None):
+    """Points for the given sets. history_days: how far back to read (all features look back 3 days at most,
+    or to the start of the trip)."""
     ends = set_ends()
-    ships, trips = load_ships(ends["validate"]), load_trips()
-    P = build_points(ships, trips, ends, CFG)
+    trips = load_trips(sets)
+    start = min(t["start"] for t in trips) - history_days * 24 * H if history_days else 0
+    ships = load_ships(max(ends[s] for s in sets), start=start)
+    return build_points(ships, trips, {s: ends[s] for s in sets}, CFG), trips
+
+
+def main(test):
+    out_file = ROOT / ("data/points_test.parquet" if test else "data/points.parquet")
+    if test and (out_file.exists() or not (ROOT / "freeze.json").exists()):
+        sys.exit("STOP: run freeze.py first, and build test points only once")
+    P, trips = make_points(("test",), history_days=5) if test else make_points(("train", "validate"))
     out = P.assign(time=pd.to_datetime(P.time, unit="s"))
-    duckdb.sql("select * from out order by trip_id, time").write_parquet((ROOT / "data/points.parquet").as_posix())
+    duckdb.sql("select * from out order by trip_id, time").write_parquet(out_file.as_posix())
 
     n = P.groupby("set").agg(points=("time", "size"), trips=("trip_id", "nunique"), enters=("enters_48h", lambda x: int((x == 1).sum())),
                              does_not=("enters_48h", lambda x: int((x == 0).sum())), unknown=("enters_48h", lambda x: int(x.isna().sum())))
@@ -183,4 +196,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main("test" in sys.argv[1:])
