@@ -7,6 +7,12 @@ Predicts arrivals at **Los Angeles/Long Beach** from public ship-tracking data (
 
 Public AIS files have no destination field, so the models must work it out from how each ship moves.
 
+[![Map of ships off California with American Endurance selected. The panel predicts arrival in about 31.9 hours, on 27 July at 22:55 UTC.](docs/screenshots/map-prediction.png)](https://harshith-star.github.io/OceanIQ/)
+
+*Map page: blue ships are expected within 48 hours. The panel shows the prediction for the selected ship.*
+
+**[Open the live site](https://harshith-star.github.io/OceanIQ/)**, a historical replay of July 2025.
+
 ## Key results
 
 One final test on two weeks the models had never seen (13–26 July 2025), run once with everything frozen beforehand.
@@ -93,6 +99,20 @@ This analysis was done on validation, using the model that scored best in traini
 
 A historical replay of the test weeks (never live), built with React, TypeScript, Vite and Leaflet. It has a map page and a results page, and reads only saved files, so it needs no server or keys.
 
+![The same ship after "Show what happened": it really arrived on 27 July at 22:34 UTC. A dashed line shows its track up to 26 July, 23:00 UTC, when the replay ends.](docs/screenshots/map-outcome.png)
+
+*What happened next: this prediction was 21 minutes too late. This is one example; the average test error is 3.6 hours.*
+
+<img src="docs/screenshots/results.png" width="600" alt="Results page with the main scores, a table of the model against two baselines, and bar charts of error by distance, precision and recall.">
+
+*Results page: the main scores, and the models against simple baselines.*
+
+<img src="docs/screenshots/phone.png" width="260" alt="Map page on a phone, with the time slider above the map of ships.">
+
+*The map page on a phone.*
+
+To run it on your computer:
+
 ```
 cd frontend
 npm ci
@@ -112,7 +132,7 @@ python -m venv .venv
 .venv\Scripts\python -m unittest discover tests
 ```
 
-To rebuild everything, run these in order. The download is 16 GB in total, but each raw file is deleted after filtering. It took about an hour, and tuning about 25 minutes.
+To rebuild everything, run these in order. The download is 16 GB in total, but each raw file is deleted after filtering. It took about 85 minutes.
 
 | Step | Command (after `.venv\Scripts\python`) |
 |---|---|
